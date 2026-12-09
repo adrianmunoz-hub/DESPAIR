@@ -1,5 +1,5 @@
 
-name: 1 - Descomprimir proyecto Unity
+name: 1 - Descomprimir DESPAIR
 
 on:
   workflow_dispatch:
@@ -16,16 +16,17 @@ jobs:
 
       - name: Descomprimir ZIP
         run: |
-          mkdir -p SurvivalVR
-          unzip -o SurvivalVR.zip -d SurvivalVR
+          mkdir -p DESPAIR
+          unzip -o DESPAIR.zip -d DESPAIR
 
-      - name: Comprobar proyecto
+      - name: Comprobar proyecto Unity
         run: |
-          test -d SurvivalVR/Assets
-          test -d SurvivalVR/ProjectSettings
+          test -d DESPAIR/Assets
+          test -d DESPAIR/ProjectSettings
 
       - name: Guardar proyecto
         uses: actions/upload-artifact@v4
         with:
-          name: Unity-Project
-          path: SurvivalVR/
+          name: DESPAIR-Unity-Project
+          path: DESPAIR/
+          retention-days: 7
