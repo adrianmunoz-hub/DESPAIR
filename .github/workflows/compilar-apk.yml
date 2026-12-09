@@ -4,6 +4,9 @@ name: 2 - Compilar DESPAIR para Meta Quest
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,11 +22,10 @@ jobs:
           sudo rm -rf /opt/ghc
           sudo rm -rf /usr/local/share/powershell
           sudo rm -rf /usr/local/.ghcup
-
           sudo apt-get clean
           sudo docker system prune -af || true
 
-          echo "Espacio disponible:"
+          echo "Espacio final:"
           df -h /
 
       - name: Descargar proyecto
@@ -31,7 +33,7 @@ jobs:
         with:
           lfs: true
 
-      - name: Comprobar proyecto Unity
+      - name: Comprobar proyecto
         run: |
           test -d DESPAIR/Assets
           test -d DESPAIR/Packages
@@ -39,6 +41,8 @@ jobs:
           test -f DESPAIR/Assets/_Despair/Scripts/Editor/DespairCI.cs
 
       - name: Compilar APK Android
+        id: unity
+        continue-on-error: true
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -49,11 +53,30 @@ jobs:
           unityVersion: 6000.0.23f1
           targetPlatform: Android
           buildMethod: Despair.EditorTools.DespairCI.Build
+          customParameters: -logFile /github/workspace/unity-build.log
+
+      - name: Guardar registros de Unity
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DESPAIR-LOGS
+          path: |
+            /github/workspace/unity-build.log
+            DESPAIR/Logs/
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Guardar APK
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: DESPAIR-APK
           path: DESPAIR/Build/Android/DESPAIR.apk
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
+
+      - name: Comprobar resultado
+        if: steps.unity.outcome == 'failure'
+        run: |
+          echo "Unity no pudo compilar DESPAIR."
+          exit 1
