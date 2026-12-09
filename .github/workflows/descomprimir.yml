@@ -4,6 +4,9 @@ name: 1 - Descomprimir DESPAIR
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   unzip:
     runs-on: ubuntu-latest
@@ -14,19 +17,19 @@ jobs:
         with:
           lfs: true
 
-      - name: Descomprimir ZIP
+      - name: Descomprimir proyecto
         run: |
           mkdir -p DESPAIR
           unzip -o DESPAIR.zip -d DESPAIR
 
-      - name: Comprobar proyecto Unity
-        run: |
           test -d DESPAIR/Assets
+          test -d DESPAIR/Packages
           test -d DESPAIR/ProjectSettings
 
-      - name: Guardar proyecto
-        uses: actions/upload-artifact@v4
-        with:
-          name: DESPAIR-Unity-Project
-          path: DESPAIR/
-          retention-days: 7
+      - name: Subir proyecto descomprimido al repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add DESPAIR/
+          git commit -m "Descomprimir proyecto DESPAIR" || echo "No hay cambios"
+          git push
