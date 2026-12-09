@@ -10,6 +10,22 @@ jobs:
     timeout-minutes: 120
 
     steps:
+      - name: Liberar espacio
+        run: |
+          echo "Espacio inicial:"
+          df -h /
+
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/share/powershell
+          sudo rm -rf /usr/local/.ghcup
+
+          sudo apt-get clean
+          sudo docker system prune -af || true
+
+          echo "Espacio disponible:"
+          df -h /
+
       - name: Descargar proyecto
         uses: actions/checkout@v4
         with:
