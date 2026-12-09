@@ -1,0 +1,10 @@
+{
+  "name": "Despair.Characters",
+  "rootNamespace": "Despair.Characters",
+  "references": [ "Despair.Core" ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "autoReferenced": true
+}

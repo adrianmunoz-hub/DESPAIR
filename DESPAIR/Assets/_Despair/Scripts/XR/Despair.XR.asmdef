@@ -1,0 +1,14 @@
+{
+  "name": "Despair.XR",
+  "rootNamespace": "Despair.XR",
+  "references": [
+    "Despair.Core",
+    "Unity.InputSystem",
+    "Unity.XR.Management"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "autoReferenced": true
+}
