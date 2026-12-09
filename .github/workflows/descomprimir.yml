@@ -1,0 +1,31 @@
+
+name: 1 - Descomprimir proyecto Unity
+
+on:
+  workflow_dispatch:
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Descomprimir ZIP
+        run: |
+          mkdir -p SurvivalVR
+          unzip -o SurvivalVR.zip -d SurvivalVR
+
+      - name: Comprobar proyecto
+        run: |
+          test -d SurvivalVR/Assets
+          test -d SurvivalVR/ProjectSettings
+
+      - name: Guardar proyecto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Unity-Project
+          path: SurvivalVR/
