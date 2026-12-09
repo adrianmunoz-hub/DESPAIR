@@ -1,1 +1,43 @@
 
+name: 2 - Compilar DESPAIR para Meta Quest
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Comprobar proyecto Unity
+        run: |
+          test -d DESPAIR/Assets
+          test -d DESPAIR/Packages
+          test -d DESPAIR/ProjectSettings
+          test -f DESPAIR/Assets/_Despair/Scripts/Editor/DespairCI.cs
+
+      - name: Compilar APK Android
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: DESPAIR
+          unityVersion: 6000.0.23f1
+          targetPlatform: Android
+          buildMethod: Despair.EditorTools.DespairCI.Build
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DESPAIR-APK
+          path: DESPAIR/Build/Android/DESPAIR.apk
+          if-no-files-found: error
+          retention-days: 7
