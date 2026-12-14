@@ -1,5 +1,5 @@
 
-using System;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -13,10 +13,14 @@ namespace Despair.EditorTools
 
         public void OnPreprocessBuild(BuildReport report)
         {
-            if (EditorBuildSettings.scenes == null ||
-                EditorBuildSettings.scenes.Length == 0)
+            var scenes = EditorBuildSettings.scenes;
+
+            bool hasEnabledScene = scenes != null &&
+                scenes.Any(scene => scene.enabled);
+
+            if (!hasEnabledScene)
             {
-                Debug.Log("[DESPAIR] No hay escenas. Generando escena inicial...");
+                Debug.Log("[DESPAIR] Generando escena inicial...");
 
                 DespairSceneBuilder.BuildMainScene();
 
@@ -24,25 +28,25 @@ namespace Despair.EditorTools
                 AssetDatabase.Refresh();
             }
 
-            bool foundScene = false;
+            var mainScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(
+                DespairSceneBuilder.ScenePath
+            );
 
-            foreach (var scene in EditorBuildSettings.scenes)
-            {
-                if (scene.enabled)
-                {
-                    foundScene = true;
-                    break;
-                }
-            }
-
-            if (!foundScene)
+            if (mainScene == null)
             {
                 throw new BuildFailedException(
-                    "[DESPAIR] No se pudo generar una escena válida."
+                    "[DESPAIR] No se ha podido generar DESPAIR_Main.unity"
                 );
             }
 
-            Debug.Log("[DESPAIR] Comprobación de escenas completada.");
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(
+                    DespairSceneBuilder.ScenePath, true
+                )
+            };
+
+            Debug.Log("[DESPAIR] Escena preparada correctamente.");
         }
     }
 }
